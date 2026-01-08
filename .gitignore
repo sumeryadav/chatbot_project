@@ -3,16 +3,16 @@ __pycache__/
 *.pyc
 *.pyo
 
-# Django
+
 db.sqlite3
 .env
 
-# Virtual environment
+
 venv/
 env/
 
-# VS Code
+
 .vscode/
 
-# OS
+
 .DS_Store
