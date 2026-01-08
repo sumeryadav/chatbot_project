@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Coocklead Chatbot</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-main: #ece5dd;
+            --chat-bg: #ffffff;
+            --header-bg: #00259e;
+            --user-msg: #3f3f3f;
+            --bot-msg: #787878;
+            --text-color: rgb(255, 255, 255);
+
+        }
+
+        body.dark {
+            --bg-main: #121212;
+            --chat-bg: #1e1e1e;
+            --header-bg: #00259e;
+            --user-msg: #00259e;
+            --bot-msg: #2a2a2a;
+            --text-color: #fff;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            background: #e0e5ec;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #d2cece;
+        }
+
+        .chat-container {
+            width: 380px;
+            height: 560px;
+            background: #e0e5ec;
+            display: flex;
+            flex-direction: column;
+            border-radius: 20px;
+            overflow: hidden;
+
+
+            box-shadow:
+                9px 9px 16px rgba(123, 150, 188, 0.6),
+                -9px -9px 16px rgba(255, 255, 255, 0.7);
+
+            transition: all 0.3s ease;
+        }
+
+
+        .chat-container:hover {
+            transform: perspective(1000px) rotateX(0deg) translateY(-6px);
+            box-shadow:
+                0 35px 70px rgba(0, 0, 0, 0.35),
+                0 15px 25px rgba(0, 0, 0, 0.2);
+        }
+
+
+        .chat-header {
+            background: var(--header-bg);
+            color: white;
+            padding: 14px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+        }
+
+        .toggle {
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .chat-body {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background: var(--bg-main);
+        }
+
+        .message {
+            max-width: 75%;
+            margin-bottom: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            line-height: 1.4;
+            position: relative;
+        }
+
+        .user {
+            background: var(--user-msg);
+            margin-left: auto;
+            border-bottom-right-radius: 0;
+        }
+
+        .bot {
+            background: var(--bot-msg);
+            margin-right: auto;
+            border-bottom-left-radius: 0;
+        }
+
+        .time {
+            font-size: 10px;
+            opacity: 0.6;
+            margin-top: 4px;
+            text-align: right;
+        }
+
+        .typing {
+            display: flex;
+            gap: 4px;
+            padding: 10px 14px;
+            background: var(--bot-msg);
+            width: fit-content;
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+
+        .typing span {
+            width: 6px;
+            height: 6px;
+            background: #888;
+            border-radius: 50%;
+            animation: blink 1.4s infinite both;
+        }
+
+        .typing span:nth-child(2) {
+            animation-delay: .2s;
+        }
+
+        .typing span:nth-child(3) {
+            animation-delay: .4s;
+        }
+
+        @keyframes blink {
+            0% {
+                opacity: .2;
+            }
+
+            20% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: .2;
+            }
+
+
+        }
+
+        .chat-footer {
+            display: flex;
+            padding: 10px;
+            background: var(--chat-bg);
+            border-top: 1px solid #ccc;
+
+        }
+
+        .chat-footer input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 20px;
+            border: none;
+            outline: none;
+            background: #e0e5ec;
+            font-size: 14px;
+
+            box-shadow:
+                inset 4px 4px 8px rgba(163, 177, 198, 0.6),
+                inset -4px -4px 8px rgba(255, 255, 255, 0.7);
+        }
+
+
+        .chat-footer button {
+            margin-left: 10px;
+            border-radius: 50%;
+            border: none;
+            background: #e0e5ec;
+            cursor: pointer;
+
+            box-shadow:
+                6px 6px 12px rgba(163, 177, 198, 0.6),
+                -6px -6px 12px rgba(255, 255, 255, 0.7);
+
+            transition: 0.2s;
+        }
+
+        .chat-footer button:active {
+            box-shadow:
+                inset 4px 4px 8px rgba(163, 177, 198, 0.6),
+                inset -4px -4px 8px rgba(255, 255, 255, 0.7);
+        }
+
+
+        .chat-footer input:focus {
+            box-shadow: 0 0 0 2px #00259e;
+        }
+
+        .tick {
+            font-size: 11px;
+            margin-left: 6px;
+            opacity: 0.6;
+        }
+
+        .tick.read {
+            color: #34b7f1;
+            /* WhatsApp blue */
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="chat-container">
+        <div class="chat-header">
+            Coocklead Chatbot 🤖
+
+        </div>
+
+
+        <div class="chat-body" id="chatBody">
+            <div class="message bot">
+                Hello! How can I help you?
+                <div class="time">Now</div>
+            </div>
+        </div>
+
+        <div class="chat-footer">
+            <input type="text" id="userInput" placeholder="Type a message..." autocomplete="off">
+            <button onclick="sendMessage()">➤</button>
+        </div>
+    </div>
+
+
+
+    <script>
+        const chatBody = document.getElementById("chatBody");
+        const userInput = document.getElementById("userInput");
+
+        function getTime() {
+            const now = new Date();
+            return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function scrollBottom() {
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+        function addMessage(text, sender) {
+            const row = document.createElement("div");
+            row.className = "row";
+
+            if (sender === "user") {
+                const msgId = "msg_" + Date.now();
+
+                row.style.justifyContent = "flex-end";
+                row.innerHTML = `
+            <div class="message user" id="${msgId}">
+                ${text}
+                <div class="time">
+                    ${getTime()}
+                    <span class="tick" id="tick_${msgId}">✓</span>
+                </div>
+            </div>
+        `;
+            } else {
+                row.innerHTML = `
+    <div style="margin-right:6px;">...</div>
+    <div class="message bot">
+        ${text}
+        <div class="time">${getTime()}</div>
+    </div>
+`;
+
+        
+            }
+
+            chatBody.appendChild(row);
+            scrollBottom();
+        }
+
+
+
+        function showTyping() {
+            const typing = document.createElement("div");
+            typing.className = "typing bot";
+            typing.id = "typing";
+            typing.innerHTML = "<span></span><span></span><span></span>";
+            chatBody.appendChild(typing);
+            scrollBottom();
+
+
+        }
+
+        function removeTyping() {
+            const typing = document.getElementById("typing");
+            if (typing) typing.remove();
+        }
+
+        function sendMessage() {
+            const msg = userInput.value.trim();
+            if (!msg) return;
+
+            const lastMsgId = "msg_" + Date.now();
+            addMessage(msg, "user");
+
+            userInput.value = "";
+
+            showTyping();
+
+            fetch(`/get-response/?message=${encodeURIComponent(msg)}`)
+                .then(res => res.json())
+                .then(data => {
+                    setTimeout(() => {
+                        removeTyping();
+                        addMessage(data.response, "bot");
+
+                        // ✔✔ Mark last user message as read
+                        const ticks = document.querySelectorAll(".tick");
+                        if (ticks.length > 0) {
+                            const lastTick = ticks[ticks.length - 1];
+                            lastTick.innerText = "✓✓";
+                            lastTick.classList.add("read");
+                        }
+
+                    }, 800); // typing delay
+                });
+        }
+
+        userInput.addEventListener("keypress", e => {
+            if (e.key === "Enter") sendMessage();
+        });
+
+        function toggleDark() {
+            document.body.classList.toggle("dark");
+            localStorage.setItem("dark", document.body.classList.contains("dark"));
+        }
+
+        // Load saved mode
+        if (localStorage.getItem("dark") === "true") {
+            document.body.classList.add("dark");
+        }
+    </script>
+
+</body>
+
+</html>
